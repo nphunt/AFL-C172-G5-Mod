@@ -17,6 +17,7 @@ This is an unofficial mod based on [X-Plane/G5](https://github.com/X-Plane/G5) b
 - **Pop-up windows** for both units
 - **Autopilot heading fix:** the KAP 140 steers by the vacuum heading gyro, which drifts. While a G5 is shown and running, the gyro is kept matched to the G5's heading, so HDG mode flies the bug.
 - **Realistic power-off:** turn the battery master off on the ground and the G5s count down 45 seconds, then shut down. In the air they stay on battery.
+- **Circuit breakers:** a small plate at the lower left of the panel has a working breaker for each G5
 - Positions and settings are saved between flights
  
 ## Requirements
@@ -29,7 +30,7 @@ This is an unofficial mod based on [X-Plane/G5](https://github.com/X-Plane/G5) b
 ## Install
  
 1. Close X-Plane.
-2. Copy the `plugins` folder from [Releases](https://github.com/nphunt/AFL-C172-G5-Mod/releases/tag/v1.0.0) into the aircraft folder:
+2. Copy the `plugins` folder from [Releases](https://github.com/nphunt/AFL-C172-G5-Mod/releases/latest) into the aircraft folder:
  
    ```
    X-Plane 12/Aircraft/Airfoillabs/C172 NG ANALOG/
@@ -61,13 +62,18 @@ C172 NG ANALOG/
 | Power on, or open the backlight page | Click the power button |
 | Turn a G5 off | Hold the power button for 5 seconds |
 | Open a pop-up | Click the G5's screen, or use the plugin menu |
+| Pull or push in a breaker | Click it on the breaker plate, or use the setup window |
+ 
+### Circuit breakers
+ 
+Pulling a breaker cuts aircraft power to that G5 only. On the ground it counts down and shuts off; in the air it runs on its battery. The HSI's breaker also feeds the magnetometer, so pulling it removes magnetic heading from both G5s.
  
 ### Moving G5s and adding copies
  
 Open **Plugins > Garmin G5 > Setup window**.
  
 1. Tick **Move with the mouse**. A frame appears around each G5.
-2. Drag a G5 to move it. The mouse wheel moves it closer or further away.
+2. Drag a G5 or the breaker plate to move it. The mouse wheel moves it closer or further away.
 3. Tick **Move all together** to keep the spacing.
 4. Untick **Move with the mouse** to use the knobs again.
  
@@ -85,6 +91,7 @@ For the HSI, use `laminar/g5_2/` instead of `laminar/g5/`, except for the two `p
 | `laminar/g5/knob_left`, `knob_right` | Turn the knob |
 | `laminar/g5/press_knob` | Push the knob |
 | `laminar/g5/power_press_knob` | Power button |
+| `laminar/g5/breaker_toggle` | Pull or push in the circuit breaker |
  
 ## Settings
  
@@ -113,7 +120,7 @@ Units and start-up pages are in `settings.ini`. Everything else is covered in `G
  
 **No "Garmin G5" in the Plugins menu.** Check that the XLua file is at `plugins/xlua/win_x64/xlua.xpl` with exactly that name, and that you have X-Plane 12.4.4 or later.
  
-**Black screens.** Turn the battery master on. If a G5 was switched off by hand, click its power button.
+**Black screens.** Turn the battery master on and check that the G5 breakers are pushed in. If a G5 was switched off by hand, click its power button.
  
 **HDG mode flies the wrong heading.** Wait for the G5s to finish aligning after power-up. If the G5s are hidden, the gyro drifts as normal and you need to realign it yourself.
  
@@ -133,6 +140,7 @@ Changes from the original G5:
 |---|---|
 | `g5_panel.lua` | New: places the G5s, saves positions, keeps the gyro in step |
 | `g5_setup.lua` | New: setup window and mouse dragging |
+| `g5_breakers.lua`, `3D/G5_breakers.obj`, `3D/G5_breakers.png` | New: circuit breaker plate |
 | `3D/G5_panel.obj`, `3D/G5_2_panel.obj` | New: G5 models without the built-in click areas |
 | `3D/G5_plate.obj` | New: backing plate that hides the original gauges |
 | `G5.lua`, `g5_pick.lua`, `g5_sim.lua` | Edited: panel support, larger click areas, power from the battery master. Edits are marked `panel:`. |

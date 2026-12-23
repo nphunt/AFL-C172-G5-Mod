@@ -9,7 +9,7 @@
 * XPLMPanelGraphics API. Replaces the 2024-2025 Plane Maker generic-instrument
 * G5 (G5.System + ~160 PNG layers in the .acf).
 *
-* MODIFIED for the Airfoillabs C172: g5_panel.lua, g5_setup.lua (G5s in the 3D panel without an
+* MODIFIED for the Airfoillabs C172: g5_panel.lua, g5_setup.lua, g5_breakers.lua (G5s in the 3D panel without an
 * .acf change) and the lines marked "panel:" here and in g5_pick.lua.
 *
 * Files (same folder):
@@ -352,6 +352,7 @@ A.RFONT   = load_module("g5_rfont_data")
 local U   = load_module("g5_util")
 local Panel = load_module("g5_panel")   -- panel:
 local Setup = load_module("g5_setup")   -- panel:
+local Breakers = load_module("g5_breakers")   -- panel:
 local G   = load_module("g5_gfx")
 local Sim = load_module("g5_sim")
 local Esp = load_module("g5_esp")
@@ -1677,6 +1678,7 @@ local function tick(dt)
         for k in pairs(per) do per[k] = nil end
         for _, u in ipairs(units) do
             local b = u.cfg.power_bus
+            if b == 1 and Sim.breakers_out then b = 0 end    -- panel: the HSI draws from bus 0 too
             per[b] = (per[b] or 0) + (u.st.bus_amps or 0)
         end
         for i = 0, 5 do Sim.set_bus_load(i, per[i] or 0) end
@@ -1773,8 +1775,10 @@ local function start()
     Panel.init(U, script_dir, units, function(u)
         local st = u.st
         return { st.pwr_anim or 0, ring_brightness(st), st.knob_push_anim or 0, st.knob_val or 0 }
-    end, function(u) if u then set_popup_visible(u, not u.popup_visible) end end, Setup)
+    end, function(u) if u then set_popup_visible(u, not u.popup_visible) end end, Setup, Breakers)
     Setup.set_pick(units[1].Pick)
+    Breakers.init(U, Panel, units[1].Pick)
+    Sim.breakers_out = function() return Breakers.out end
 
     -- GFC500.System (xLua 1) finds laminar/gfc500/installed and writes 1 into
     -- it every frame, so it must exist. In xLua storage it costs no callback;

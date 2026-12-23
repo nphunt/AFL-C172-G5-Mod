@@ -25,6 +25,9 @@ local FT = 0.3048
 local HOME = { { -0.2313, 0.3209, 1.3535 }, { -0.2303, 0.2280, 1.3535 } }
 -- clear panel on the right, between the copilot's yoke and the side wall
 local EXTRA_HOME = { { 0.3100, 0.1250, 1.3535 }, { 0.4000, 0.1250, 1.3535 } }
+-- the breaker plate: beside the aircraft's own breakers, lower left
+local CB_HOME = { -0.1680, -0.0020, 1.3296 }
+local CB_BOX = { -0.026, 0.026, -0.014, 0.014, 0.0072 }      -- left, right, bottom, top, front
 local LIMIT = { { -0.60, 0.60 }, { -0.20, 0.60 }, { 1.05, 1.65 } }
 local MAX_EXTRAS = 4
 P.UNIT_NAME = { "PFD", "HSI" }
@@ -51,7 +54,8 @@ end
 
 local function originals()
     return { { id = "pfd", name = "PFD", unit = 1, home = copy(HOME[1]), pos = copy(HOME[1]), on = true },
-        { id = "hsi", name = "HSI", unit = 2, home = copy(HOME[2]), pos = copy(HOME[2]), on = true } }
+        { id = "hsi", name = "HSI", unit = 2, home = copy(HOME[2]), pos = copy(HOME[2]), on = true },
+        { id = "cb", name = "G5 breakers", unit = 0, box = CB_BOX, home = copy(CB_HOME), pos = copy(CB_HOME), on = true } }
 end
 
 function P.extras()
@@ -130,6 +134,8 @@ local function load_state()
             end
             if not found and (unit == 1 or unit == 2) and P.can_add() then add_extra(unit, pos, on ~= "0") end
         else
+            local b1, b2 = line:match("^%s*breakers_out%s*=%s*(%d)%s+(%d)")
+            if b1 then P.Breakers.out = { b1 == "1", b2 == "1" } end
             local k, v = line:match("^%s*([%w_]+)%s*=%s*(%-?[%d%.]+)")
             v = tonumber(v)
             if k == "on" and v then P.on = v ~= 0 end
@@ -153,6 +159,7 @@ local function save_state()
     f:write("; G5s in the 3D panel (written by the plugin; Plugins > Garmin G5)\n")
     f:write("; place = id, screen (1 PFD, 2 HSI), shown, right / up / toward the tail (mm, aircraft reference point)\n")
     f:write(string.format("on = %d\n", P.on and 1 or 0))
+    f:write(string.format("breakers_out = %d %d\n", P.Breakers.out[1] and 1 or 0, P.Breakers.out[2] and 1 or 0))
     for _, p in ipairs(P.places) do
         f:write(string.format("place = %s %d %d %.1f %.1f %.1f\n", p.id, p.unit, p.on and 1 or 0,
             p.pos[1] * 1000, p.pos[2] * 1000, p.pos[3] * 1000))
@@ -213,7 +220,17 @@ local function hide_all()
     for p in pairs(shown) do hide(p) end
 end
 
+local cb_obj = nil
 local function show(p)
+    if p.id == "cb" then
+        if not cb_obj then cb_obj = load_obj("G5_breakers.obj") end
+        local s = {}
+        shown[p] = s
+        s.inst = XPLMCreateInstance(cb_obj, { "laminar/g5/breaker_out", "laminar/g5_2/breaker_out" })
+        if s.inst == nil then error("X-Plane did not create the breakers", 0) end
+        interior(s.inst)
+        return
+    end
     need_objects(p.unit)
     local s, u = {}, units[p.unit]
     shown[p] = s
@@ -229,6 +246,10 @@ end
 local function update_place(p)
     local s, b = shown[p], P.base(p)
     local pos = { x = b[1], y = b[2], z = b[3], pitch = 0, heading = 0, roll = 0 }
+    if p.id == "cb" then
+        XPLMInstanceSetPosition(s.inst, pos, P.Breakers.anim())
+        return
+    end
     XPLMInstanceSetPosition(s.inst_plate, pos, { nil })
     XPLMInstanceSetPosition(s.inst, pos, anim(units[p.unit]))
 end
@@ -270,6 +291,9 @@ local function handle(r)
         sync_menu()
     elseif what == "popup1" or what == "popup2" then
         P.toggle_popup(units[what == "popup1" and 1 or 2])
+        return
+    elseif what == "breaker" then
+        P.Breakers.toggle(p)
         return
     elseif what == "setup" then
         P.Setup.toggle()
@@ -356,10 +380,12 @@ end
 
 -- public --------------------------------------------------------------------
 -- anim_fn(u) -> { power button, ring glow, knob push, knob turn }
-function P.init(util, script_dir, unit_list, anim_fn, popup_fn, setup)
+function P.init(util, script_dir, unit_list, anim_fn, popup_fn, setup, breakers)
     U, dir, units, anim, P.toggle_popup, P.Setup = util, script_dir, unit_list, anim_fn, popup_fn, setup
     log = U.log
+    P.Breakers = breakers
     load_state()
+    for _, p in ipairs(P.places) do if p.id == "cb" then breakers.place = p end end
     setup.init(util, P, unit_list)
     for n = 1, 2 do if units[n] then units[n].mount = { panel = true } end end
 end
@@ -372,6 +398,7 @@ function P.enable(acf)
         cg = nil
     end
     failed = false
+    P.Breakers.enable()     -- before any object that uses its datarefs
     gyro.cmd = XPLMFindCommand("sim/instruments/DG_sync_mag")
     gyro.vac = XPLMFindDataRef("sim/cockpit2/gauges/indicators/heading_vacuum_deg_mag_pilot")
     gyro.mag = XPLMFindDataRef("sim/cockpit2/gauges/indicators/heading_AHARS_deg_mag_pilot")
@@ -394,7 +421,7 @@ local function apply()
     for p in pairs(shown) do if not (want and p.on) then hide(p) end end
     if want then
         for _, p in ipairs(P.places) do
-            if p.on and units[p.unit] and units[p.unit].avionic then
+            if p.on and (p.id == "cb" or units[p.unit] and units[p.unit].avionic) then
                 if not shown[p] then show(p) end
                 update_place(p)
             end
@@ -412,7 +439,10 @@ function P.update()
         hide_all()
         sync_slots()
     end
-    if cg then P.Setup.update() end
+    if cg then
+        P.Setup.update()
+        P.Breakers.update(P.Setup.drag_mode)
+    end
     local t = XPLMGetElapsedTime()
     -- not in the middle of a drag; a moment after the last change
     if P.dirty and not P.Setup.dragging() and t - dirty_t >= 0.5 then save_state() end
@@ -437,6 +467,8 @@ function P.disable()
     end
     objs = {}
     if plate then pcall(XPLMUnloadObject, plate) plate = nil end
+    if cb_obj then pcall(XPLMUnloadObject, cb_obj) cb_obj = nil end
+    P.Breakers.disable()
     for _, c in ipairs(cmds) do pcall(U.unreg_cmd, c[1], c[2]) end
     cmds = {}
     if menu then pcall(XPLMDestroyMenu, menu) menu = nil end

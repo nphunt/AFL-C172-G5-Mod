@@ -15,6 +15,11 @@ local draw_error = false
 -- the bezel around its centre, and its front face (m)
 local BL, BR, BB, BT, FRONT = -0.0435, 0.0435, -0.0435, 0.0481, 0.0078
 local WHEEL_M = 0.001
+local function box(p)       -- the breaker plate has its own size
+    local b = p.box
+    if b then return b[1], b[2], b[3], b[4], b[5] end
+    return BL, BR, BB, BT, FRONT
+end
 
 function S.init(util, panel, unit_list)
     U, Panel, units = util, panel, unit_list
@@ -30,15 +35,17 @@ local function on_plane(x, y, p)
     local o, d = Pick.ray(x, y)
     if not o then return nil end
     local b = Panel.base(p)
-    local t = (b[3] + FRONT - o[3]) / d[3]
+    local _, _, _, _, front = box(p)
+    local t = (b[3] + front - o[3]) / d[3]
     if not (t > 0) then return nil end
     return o[1] + t * d[1] - b[1], o[2] + t * d[2] - b[2]
 end
 
 local function corners(p)
     local b, pts = Panel.base(p), {}
-    for _, c in ipairs({ { BL, BB }, { BR, BB }, { BR, BT }, { BL, BT } }) do
-        local x, y = Pick.project({ b[1] + c[1], b[2] + c[2], b[3] + FRONT })
+    local l, r, bt, tp, front = box(p)
+    for _, c in ipairs({ { l, bt }, { r, bt }, { r, tp }, { l, tp } }) do
+        local x, y = Pick.project({ b[1] + c[1], b[2] + c[2], b[3] + front })
         if not x then return nil end
         pts[#pts + 1] = { x = x, y = y }
     end
@@ -200,6 +207,14 @@ local function body()
         if imgui.Button("Reset all positions") then Panel.request("home_all") end
     end
     imgui.Separator()
+    imgui.TextUnformatted("Circuit breakers (ticked = in)")
+    for n = 1, 2 do
+        local is_in = not Panel.Breakers.out[n]
+        local _, v2 = imgui.Checkbox(Panel.Breakers.NAME[n] .. "##cb", is_in)
+        if v2 ~= is_in then Panel.request("breaker", n) end
+        if n == 1 then imgui.SameLine() end
+    end
+    imgui.Separator()
     if imgui.Button("PFD pop-up") then Panel.request("popup1") end
     imgui.SameLine()
     if imgui.Button("HSI pop-up") then Panel.request("popup2") end
@@ -231,7 +246,7 @@ function S.toggle()
         return
     end
     local l, t = Pick.screen_corner()
-    win = XLuaCreateImguiWindow({ left = l + 40, top = t - 90, right = l + 460, bottom = t - 590, visible = true,
+    win = XLuaCreateImguiWindow({ left = l + 40, top = t - 90, right = l + 460, bottom = t - 660, visible = true,
         drawWindowFunc = draw, decorateAsFloatingWindow = XPLMWindowDecoration.xplm_WindowDecorationRoundRectangle,
         layer = XPLMWindowLayer.xplm_WindowLayerFloatingWindows })
     if win then XPLMSetWindowTitle(win, "Garmin G5 setup") else log("setup: X-Plane did not open the window") end

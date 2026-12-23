@@ -335,6 +335,14 @@ function Sim.read()
     if cfg.power_needs_battery ~= 0 and D.battery_on == 0 then
         for i = 0, 5 do D.bus_all[i] = 0 end
     end
+    -- panel: both G5s hang on the aircraft's main bus (0), each behind its own breaker
+    -- (g5_breakers.lua). Entry 1 is the HSI's side of its breaker, not X-Plane's bus 1:
+    -- after a cold and dark start this aircraft powers bus 0 only.
+    if Sim.breakers_out then
+        local out, main = Sim.breakers_out(), D.bus_all[0]
+        D.bus_all[0] = out[1] and 0 or main
+        D.bus_all[1] = out[2] and 0 or main
+    end
     D.bus_volts  = D.bus_all[cfg.power_bus] or 0
     D.replay     = geti(H.replay, 0)
     D.paused     = geti(H.paused, 0)

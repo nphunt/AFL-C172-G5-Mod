@@ -6,6 +6,7 @@ Plugins > Garmin G5 > Show G5s in panel    on / off (remembered)
 Same menu > Setup window: drag the G5s with the mouse, one or all, and add
 copies (for example on the right side). Positions are kept in scripts\G5\panel.ini.
 Click a G5's knob and power button in the cockpit; click its screen for the pop-up.
+Each G5 has a circuit breaker on the small plate, lower left: click to pull / push in.
 
 SCREENS BLACK WITH THE MASTER ON?
 Press the power button (lower left). If that works, Airfoillabs is not
@@ -18,4 +19,4 @@ REMOVE  close X-Plane and delete this "plugins" folder.
 G5_Check only reads values and writes G5_Check_log.csv; delete it when done.
 G5 (c) 2026 Laminar Research, X-Plane Add-on License 1.0 (scripts\G5\LICENSE).
 Modified: G5.lua, g5_pick.lua, g5_sim.lua, config.ini. Added: g5_panel.lua, g5_setup.lua, 3D\G5_panel.obj,
-3D\G5_2_panel.obj, 3D\G5_plate.obj. XLua: see XLua_LICENSE.txt.
+3D\G5_2_panel.obj, 3D\G5_plate.obj, g5_breakers.lua, 3D\G5_breakers.obj, 3D\G5_breakers.png. XLua: see XLua_LICENSE.txt.
