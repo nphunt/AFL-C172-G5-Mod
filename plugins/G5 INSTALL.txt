@@ -1,0 +1,21 @@
+GARMIN G5s FOR THE AIRFOILLABS C172 NG ANALOG (X-Plane 12.4.4+, Windows)
+Everything is in this "plugins" folder. No Airfoillabs file is changed.
+
+USE
+Plugins > Garmin G5 > Show G5s in panel    on / off (remembered)
+Same menu > Setup window: drag the G5s with the mouse, one or all, and add
+copies (for example on the right side). Positions are kept in scripts\G5\panel.ini.
+Click a G5's knob and power button in the cockpit; click its screen for the pop-up.
+
+SCREENS BLACK WITH THE MASTER ON?
+Press the power button (lower left). If that works, Airfoillabs is not
+reporting power on X-Plane's bus 0: set  power_min_volts = 0  in
+xlua\scripts\G5\config.ini and reload the aircraft.
+
+NEEDS  xLua 2.0.1 at xlua\win_x64\xlua.xpl  (github.com/X-Plane/XLua/releases)
+REMOVE  close X-Plane and delete this "plugins" folder.
+
+G5_Check only reads values and writes G5_Check_log.csv; delete it when done.
+G5 (c) 2026 Laminar Research, X-Plane Add-on License 1.0 (scripts\G5\LICENSE).
+Modified: G5.lua, g5_pick.lua, g5_sim.lua, config.ini. Added: g5_panel.lua, g5_setup.lua, 3D\G5_panel.obj,
+3D\G5_2_panel.obj, 3D\G5_plate.obj. XLua: see XLua_LICENSE.txt.
