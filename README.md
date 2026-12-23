@@ -29,7 +29,7 @@ This is an unofficial mod based on [X-Plane/G5](https://github.com/X-Plane/G5) b
 ## Install
  
 1. Close X-Plane.
-2. Copy the `plugins` folder from this repository into the aircraft folder:
+2. Copy the `plugins` folder from [Releases](https://github.com/nphunt/AFL-C172-G5-Mod/releases/tag/v1.0.0) into the aircraft folder:
  
    ```
    X-Plane 12/Aircraft/Airfoillabs/C172 NG ANALOG/
