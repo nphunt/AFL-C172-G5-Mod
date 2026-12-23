@@ -23,7 +23,7 @@ This is an unofficial mod based on [X-Plane/G5](https://github.com/X-Plane/G5) b
  
 - X-Plane 12.4.4 or later
 - Airfoillabs C172 NG **Analog** for X-Plane 12 (developed on version 1.1.0)
-- [XLua](https://github.com/X-Plane/XLua/releases) 2.0.1 (not included)
+- [XLua](https://github.com/X-Plane/XLua/releases) 2.0.1 (included, nothing to download)
 - Windows. macOS and Linux have not been tested.
  
 ## Install
@@ -34,9 +34,6 @@ This is an unofficial mod based on [X-Plane/G5](https://github.com/X-Plane/G5) b
    ```
    X-Plane 12/Aircraft/Airfoillabs/C172 NG ANALOG/
    ```
- 
-3. Download XLua 2.0.1 from its [releases page](https://github.com/X-Plane/XLua/releases).
-4. In that download, find `win_x64/xlua2.xpl`. Copy it to `plugins/xlua/win_x64/` and **rename it to `xlua.xpl`**. With any other name, X-Plane loads nothing.
  
 You should end up with:
  
@@ -52,7 +49,7 @@ C172 NG ANALOG/
             └── G5/
 ```
  
-5. Load the C172 and choose **Plugins > Garmin G5 > Show G5s in panel**.
+3. Load the C172 and choose **Plugins > Garmin G5 > Show G5s in panel**.
  
 ## Using it
  
@@ -144,7 +141,7 @@ Changes from the original G5:
 ## Credits and license
  
 - **Garmin G5 for X-Plane:** Tiezheng Eric Xu, copyright (c) 2026 Laminar Research. This mod is a modified version, distributed under the same [X-Plane Add-on License 1.0](plugins/xlua/scripts/G5/LICENSE). You may use, change and share it, but only with X-Plane.
-- **XLua support files** (`init.lua`, `include/`): copyright Laminar Research, [MIT/X11 license](plugins/xlua/XLua_LICENSE.txt).
+- **XLua 2.0.1** (`win_x64/xlua.xpl`, `init.lua`, `include/`): copyright Laminar Research, [MIT/X11 license](plugins/xlua/XLua_LICENSE.txt).
 - **Raster fonts:** derived from Noto, [SIL Open Font License 1.1](plugins/xlua/scripts/G5/Textures/RFont/LICENSE-OFL-1.1.txt).
  
 This project is not affiliated with or endorsed by Garmin, Laminar Research or Airfoillabs. Garmin and G5 are trademarks of Garmin Ltd. or its subsidiaries. No Airfoillabs files are included; you need your own copy of the aircraft.
