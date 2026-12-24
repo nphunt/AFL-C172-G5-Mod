@@ -18,6 +18,7 @@ This is an unofficial mod based on [X-Plane/G5](https://github.com/X-Plane/G5) b
 - **Autopilot heading fix:** the KAP 140 steers by the vacuum heading gyro, which drifts. While a G5 is shown and running, the gyro is kept matched to the G5's heading, so HDG mode flies the bug.
 - **Realistic power-off:** turn the battery master off on the ground and the G5s count down 45 seconds, then shut down. In the air they stay on battery.
 - **Circuit breakers:** a small plate at the lower left of the panel has a working breaker for each G5
+- **Works with the [GI 275 mod](https://github.com/nphunt/AFL-C172-Gi275-Mod):** swap a G5 for a GI 275 from its menu (needs G5 mod 1.1.1 or later)
 - Positions and settings are saved between flights
  
 ## Requirements
@@ -29,8 +30,14 @@ This is an unofficial mod based on [X-Plane/G5](https://github.com/X-Plane/G5) b
  
 ## Install
  
+### With the installer
+ 
+The [C172 Panel Installer](https://github.com/nphunt/AFL-C172-Panel-Installer/releases/latest) finds the aircraft and installs this mod, the [GI 275 mod](https://github.com/nphunt/AFL-C172-Gi275-Mod) and XLua with one click. It also updates and removes them, and keeps your settings.
+ 
+### By hand
+ 
 1. Close X-Plane.
-2. Copy the `plugins` folder from [Releases](https://github.com/nphunt/AFL-C172-G5-Mod/releases/latest) into the aircraft folder:
+2. Download `AFL-C172-G5-Mod-v1.1.1.zip` from [Releases](https://github.com/nphunt/AFL-C172-G5-Mod/releases/latest), not "Source code", and copy its `plugins` folder into the aircraft folder:
  
    ```
    X-Plane 12/Aircraft/Airfoillabs/C172 NG ANALOG/
@@ -128,7 +135,7 @@ Units and start-up pages are in `settings.ini`. Everything else is covered in `G
  
 ## Uninstall
  
-Close X-Plane and delete the `plugins` folder from `C172 NG ANALOG`. If you've added other plugins there, delete only `plugins/xlua/scripts/G5`.
+If you used the installer, open it and choose **Remove...**. Otherwise close X-Plane and delete the `plugins` folder from `C172 NG ANALOG`. If you've added other plugins there, delete only `plugins/xlua/scripts/G5`.
  
 ## How it works
  

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.1
+
+### Added
+
+- Support for swapping G5s with the GI 275 mod. The separate `g5_panel.lua` from its `G5 update` folder is no longer needed.
+
+Only `g5_panel.lua` changed since v1.1.0.
+
 ## v1.1.0
 
 ### Added

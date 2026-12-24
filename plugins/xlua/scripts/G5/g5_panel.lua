@@ -323,6 +323,51 @@ local function handle(r)
     P.touch()
 end
 
+-- laminar/g5/places: lets another panel mod (the GI 275) see and swap the G5s. Six
+-- rows of four integers, the two G5s and then the copies: screen (1 PFD, 2 HSI, 0 no
+-- such row), shown, x and y (mm). Writing 0 / 1 to "shown" hides / shows that G5.
+local ROWS = 2 + MAX_EXTRAS
+local places_dr = nil
+
+local function row_place(row)
+    for _, p in ipairs(P.places) do
+        if p.unit > 0 then
+            if row == 0 then return p end
+            row = row - 1
+        end
+    end
+end
+
+local function places_get(i)
+    local p, k = row_place(math.floor(i / 4)), i % 4
+    if not p then return 0 end
+    if k == 0 then return p.unit end
+    if k == 1 then return P.on and p.on and cg and not failed and 1 or 0 end
+    return math.floor(p.pos[k - 1] * 1000 + 0.5)
+end
+
+local function places_set(i, v)
+    local p = i % 4 == 1 and row_place(math.floor(i / 4))
+    if not p or (v ~= 0) == (P.on and p.on) then return end
+    if v ~= 0 then
+        if not P.on then        -- off as a group: only this one comes on
+            for _, q in ipairs(P.places) do if q.unit > 0 then q.on = false end end
+            P.on = true
+        end
+        p.on, p.away = true, nil
+    else
+        p.on, p.away = false, true
+        local left = false
+        for _, q in ipairs(P.places) do left = left or q.unit > 0 and q.on end
+        if not left then        -- the last one: off as a group, so the menu brings them back
+            P.on = false
+            for _, q in ipairs(P.places) do if q.away then q.on, q.away = true, nil end end
+        end
+    end
+    sync_menu()
+    P.touch()
+end
+
 local function build_menu()
     local plugins = XPLMFindPluginsMenu()
     root_item = XPLMAppendMenuItem(plugins, "Garmin G5", nil, 0)
@@ -363,6 +408,12 @@ local function g5_heading_ok()
     return false
 end
 
+-- laminar/g5/sync_active: 1 while the G5 keeps the gyro aligned, so no other mod does
+local sync_dr = nil
+local function sync_active()
+    return P.sync_heading and gyro.cmd and gyro.vac and gyro.mag and g5_heading_ok() and 1 or 0
+end
+
 local function sync_gyro()
     if not P.sync_heading or not (gyro.cmd and gyro.vac and gyro.mag) then return end
     local now = XPLMGetElapsedTime()
@@ -399,6 +450,8 @@ function P.enable(acf)
     end
     failed = false
     P.Breakers.enable()     -- before any object that uses its datarefs
+    sync_dr = U.reg_int("laminar/g5/sync_active", sync_active)
+    places_dr = U.reg_int_array("laminar/g5/places", ROWS * 4, places_get, places_set)
     gyro.cmd = XPLMFindCommand("sim/instruments/DG_sync_mag")
     gyro.vac = XPLMFindDataRef("sim/cockpit2/gauges/indicators/heading_vacuum_deg_mag_pilot")
     gyro.mag = XPLMFindDataRef("sim/cockpit2/gauges/indicators/heading_AHARS_deg_mag_pilot")
@@ -469,6 +522,8 @@ function P.disable()
     if plate then pcall(XPLMUnloadObject, plate) plate = nil end
     if cb_obj then pcall(XPLMUnloadObject, cb_obj) cb_obj = nil end
     P.Breakers.disable()
+    if sync_dr then pcall(U.unreg_dataref, sync_dr) sync_dr = nil end
+    if places_dr then pcall(U.unreg_dataref, places_dr) places_dr = nil end
     for _, c in ipairs(cmds) do pcall(U.unreg_cmd, c[1], c[2]) end
     cmds = {}
     if menu then pcall(XPLMDestroyMenu, menu) menu = nil end
